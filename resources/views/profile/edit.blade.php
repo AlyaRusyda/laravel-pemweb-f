@@ -1,29 +1,20 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Profile') }}
-        </h2>
-    </x-slot>
+<x-app-layout title="Profil">
+    <div class="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+        <h1 class="text-3xl font-extrabold sm:text-4xl">Profil</h1>
+        <p class="mb-8 mt-1 text-sm text-ink-soft">Kelola data akun yang dilihat pembeli dan penjual.</p>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @include('profile.partials.update-profile-information-form')
-                </div>
-            </div>
+        <div class="divide-y divide-line rounded-2xl border border-line bg-white">
+            <section class="grid gap-6 p-5 sm:p-8 md:grid-cols-[.8fr_1.2fr]">
+                @include('profile.partials.update-profile-information-form')
+            </section>
 
-            <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @include('profile.partials.update-password-form')
-                </div>
-            </div>
+            <section class="grid gap-6 p-5 sm:p-8 md:grid-cols-[.8fr_1.2fr]">
+                @include('profile.partials.update-password-form')
+            </section>
 
-            <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @include('profile.partials.delete-user-form')
-                </div>
-            </div>
+            <section class="grid gap-6 p-5 sm:p-8 md:grid-cols-[.8fr_1.2fr]">
+                @include('profile.partials.delete-user-form')
+            </section>
         </div>
     </div>
 </x-app-layout>
