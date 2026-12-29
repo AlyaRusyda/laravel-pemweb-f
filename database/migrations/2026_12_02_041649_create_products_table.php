@@ -13,6 +13,14 @@ return new class extends Migration
     {
         Schema::create('products', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete(); // Penjual
+            $table->foreignId('category_id')->constrained()->cascadeOnDelete();
+            $table->string('title');
+            $table->text('description');
+            $table->unsignedInteger('price');
+            $table->enum('condition', ['new', 'like_new', 'used'])->default('used');
+            $table->enum('status', ['available', 'sold'])->default('available');
+            $table->string('image')->nullable();
             $table->timestamps();
         });
     }

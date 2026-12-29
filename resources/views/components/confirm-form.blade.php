@@ -7,6 +7,7 @@
     'confirm' => 'Ya, lanjut',
     'tone' => 'primary',
     'fields' => [],
+    'textarea' => null, // ['name', 'label', 'placeholder', 'required']
 ])
 
 <div x-data="{ open: false }" class="inline-block">
@@ -27,7 +28,7 @@
                     <p class="mt-2 text-sm leading-relaxed text-ink-soft">{{ $message }}</p>
                 @endif
 
-                <form method="POST" action="{{ $action }}" class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"
+                <form method="POST" action="{{ $action }}" class="mt-6"
                       x-data="{ busy: false }" @submit="busy = true">
                     @csrf
                     @if (strtoupper($method) !== 'POST')
@@ -37,8 +38,16 @@
                         <input type="hidden" name="{{ $name }}" value="{{ $value }}">
                     @endforeach
 
-                    <button type="button" @click="open = false" class="btn-ghost">Batal</button>
-                    <button type="submit" :disabled="busy" class="{{ $tone === 'danger' ? 'btn-danger' : 'btn-primary' }}">{{ $confirm }}</button>
+                    @if ($textarea)
+                        <label for="ta-{{ $textarea['name'] }}-{{ md5($action . json_encode($fields)) }}" class="label">{{ $textarea['label'] }}</label>
+                        <textarea id="ta-{{ $textarea['name'] }}-{{ md5($action . json_encode($fields)) }}" name="{{ $textarea['name'] }}" rows="3" maxlength="500"
+                                  placeholder="{{ $textarea['placeholder'] ?? '' }}" @if (! empty($textarea['required'])) required @endif class="field mb-5"></textarea>
+                    @endif
+
+                    <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                        <button type="button" @click="open = false" class="btn-ghost">Batal</button>
+                        <button type="submit" :disabled="busy" class="{{ $tone === 'danger' ? 'btn-danger' : 'btn-primary' }}">{{ $confirm }}</button>
+                    </div>
                 </form>
             </div>
         </div>
