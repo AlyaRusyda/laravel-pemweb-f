@@ -6,11 +6,12 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'phone', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -27,6 +28,36 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_admin' => 'boolean',
         ];
+    }
+
+    // Nomor WhatsApp dalam format internasional tanpa tanda (08xx -> 628xx), null jika kosong
+    protected function whatsappNumber(): Attribute
+    {
+        return Attribute::get(function () {
+            $digits = preg_replace('/\D+/', '', (string) $this->phone);
+
+            if ($digits === '') {
+                return null;
+            }
+
+            if (str_starts_with($digits, '0')) {
+                $digits = '62' . substr($digits, 1);
+            }
+
+            return $digits;
+        });
+    }
+
+    public function products()
+    {
+        return $this->hasMany(Product::class);
+    }
+
+    // Pesanan yang dibuat user ini sebagai pembeli
+    public function orders()
+    {
+        return $this->hasMany(Order::class, 'buyer_id');
     }
 }

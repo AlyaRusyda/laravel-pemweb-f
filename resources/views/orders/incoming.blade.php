@@ -32,16 +32,22 @@
                             <p class="mt-4 rounded-xl bg-paper px-4 py-3 text-sm text-ink-soft"><span class="font-semibold text-ink">Catatan pembeli:</span> {{ $order->note }}</p>
                         @endif
 
+                        @if ($order->seller_note)
+                            <p class="mt-3 rounded-xl bg-denim-wash px-4 py-3 text-sm text-ink-soft"><span class="font-semibold text-denim">Pesanmu ke pembeli:</span> {{ $order->seller_note }}</p>
+                        @endif
+
                         @if (in_array($order->status, ['pending', 'confirmed']))
                             <div class="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
                                 @if ($order->status === 'pending')
                                     <x-confirm-form :action="route('orders.update', $order)" method="PATCH" :fields="['status' => 'confirmed']"
                                         title="Terima pesanan ini?"
                                         message="Barang akan berubah menjadi Terjual. Pesanan lain yang menunggu untuk barang ini otomatis dibatalkan."
+                                        :textarea="['name' => 'seller_note', 'label' => 'Pesan untuk pembeli', 'placeholder' => 'Contoh: Ketemu di depan perpustakaan kampus, Jumat jam 14.00. Bisa bayar tunai.', 'required' => true]"
                                         confirm="Ya, terima" class="btn-primary btn-sm">Terima pesanan</x-confirm-form>
                                     <x-confirm-form :action="route('orders.update', $order)" method="PATCH" :fields="['status' => 'cancelled']" tone="danger"
                                         title="Tolak pesanan ini?"
                                         message="Pembeli akan melihat pesanannya berstatus Dibatalkan."
+                                        :textarea="['name' => 'seller_note', 'label' => 'Alasan (opsional)', 'placeholder' => 'Contoh: Maaf, barang sudah dijanjikan ke orang lain.']"
                                         confirm="Ya, tolak" class="btn-danger-ghost btn-sm">Tolak</x-confirm-form>
                                 @else
                                     <x-confirm-form :action="route('orders.update', $order)" method="PATCH" :fields="['status' => 'completed']"
@@ -51,6 +57,7 @@
                                     <x-confirm-form :action="route('orders.update', $order)" method="PATCH" :fields="['status' => 'cancelled']" tone="danger"
                                         title="Batalkan transaksi ini?"
                                         message="Pesanan menjadi Dibatalkan dan barang kembali tersedia di katalog."
+                                        :textarea="['name' => 'seller_note', 'label' => 'Alasan (opsional)', 'placeholder' => 'Contoh: Pembeli tidak bisa bertemu.']"
                                         confirm="Ya, batalkan" class="btn-danger-ghost btn-sm">Batalkan</x-confirm-form>
                                 @endif
 

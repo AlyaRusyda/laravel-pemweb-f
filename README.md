@@ -1,3 +1,33 @@
+# Thriftory
+
+Marketplace barang bekas antar-mahasiswa (Laravel 13, Blade, Tailwind CSS, Alpine.js).
+Setiap pengguna bisa **membeli sekaligus menjual** dengan satu akun.
+
+## Menjalankan
+
+```bash
+composer install
+npm install
+cp .env.example .env          # lalu atur DB_* bila tidak memakai SQLite
+php artisan key:generate
+php artisan migrate --seed    # akun contoh: alya@ums.ac.id / azkia@ums.ac.id / yulia@ums.ac.id, sandi: password
+php artisan storage:link      # agar foto barang tampil
+npm run dev                   # atau npm run build
+php artisan serve
+```
+
+Alya (`alya@ums.ac.id`) adalah admin pengelola kategori. Pengguna lain tidak bisa membuka halaman kategori.
+
+## Alur transaksi
+
+1. Pembeli mengirim pesanan (status **Menunggu konfirmasi**). Barang masih tersedia.
+2. Penjual membuka **Pesanan > Penjualan** lalu menerima atau menolak.
+3. Saat diterima: pesanan **Dikonfirmasi**, barang berubah **Terjual**, pesanan menunggu lain untuk barang itu otomatis **Dibatalkan**.
+4. Penjual menandai **Selesai** setelah barang diserahkan. Bila batal setelah dikonfirmasi, barang kembali tersedia.
+5. Pembeli bisa membatalkan pesanan yang masih menunggu, dan menghapus pesanan yang sudah dibatalkan dari riwayat.
+
+---
+
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
 <p align="center">

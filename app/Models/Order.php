@@ -14,7 +14,7 @@ class Order extends Model
         'cancelled' => 'Dibatalkan',
     ];
 
-    protected $fillable = ['buyer_id', 'product_id', 'total_price', 'note', 'status'];
+    protected $fillable = ['buyer_id', 'product_id', 'total_price', 'note', 'seller_note', 'status'];
 
     public function buyer()
     {

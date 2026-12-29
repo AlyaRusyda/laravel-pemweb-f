@@ -33,7 +33,16 @@
                         @endif
 
                         @if ($order->status === 'confirmed')
-                            <p class="mt-4 rounded-xl bg-denim-wash px-4 py-3 text-sm text-denim">Penjual sudah menerima pesananmu. Atur serah terima barang dengannya.</p>
+                            <div class="mt-4 rounded-xl bg-denim-wash px-4 py-3 text-sm">
+                                <p class="font-semibold text-denim">Penjual menerima pesananmu</p>
+                                @if ($order->seller_note)
+                                    <p class="mt-1 text-ink-soft">{{ $order->seller_note }}</p>
+                                @else
+                                    <p class="mt-1 text-ink-soft">Atur serah terima barang dengan penjual.</p>
+                                @endif
+                            </div>
+                        @elseif ($order->status === 'cancelled' && $order->seller_note)
+                            <p class="mt-4 rounded-xl bg-bad-wash px-4 py-3 text-sm text-ink-soft"><span class="font-semibold text-bad">Pesan dari penjual:</span> {{ $order->seller_note }}</p>
                         @endif
 
                         @if (in_array($order->status, ['pending', 'confirmed', 'cancelled']))

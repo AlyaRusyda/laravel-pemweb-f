@@ -6,9 +6,13 @@ use App\Models\Order;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 
 class OrderController extends Controller
 {
+    /**
+     * Riwayat pembelian: pesanan yang dibuat user sebagai pembeli.
+     */
     public function index(Request $request)
     {
         $user = $request->user();
@@ -31,6 +35,9 @@ class OrderController extends Controller
         return view('orders.index', compact('orders', 'counts', 'status'));
     }
 
+    /**
+     * Pesanan masuk: pesanan dari pembeli untuk barang milik user (sisi penjual).
+     */
     public function incoming(Request $request)
     {
         $user = $request->user();
@@ -58,6 +65,9 @@ class OrderController extends Controller
         return view('orders.incoming', compact('orders', 'counts', 'status'));
     }
 
+    /**
+     * Pembeli mengajukan pesanan. Barang TETAP tersedia sampai penjual mengonfirmasi.
+     */
     public function store(Request $request, Product $product)
     {
         $validated = $request->validate([
@@ -106,9 +116,23 @@ class OrderController extends Controller
 
         abort_unless($order->product->user_id === $request->user()->id, 403);
 
-        $newStatus = $request->validate([
-            'status' => 'required|in:confirmed,completed,cancelled',
-        ])['status'];
+        // Saat menerima, penjual wajib memberi pesan (lokasi dan waktu serah terima).
+        // Saat menolak atau membatalkan, alasan boleh dikosongkan.
+        $validator = Validator::make($request->all(), [
+            'status'      => 'required|in:confirmed,completed,cancelled',
+            'seller_note' => 'nullable|string|max:500',
+        ], [], ['seller_note' => 'pesan untuk pembeli']);
+
+        $validator->sometimes('seller_note', 'required', function ($input) {
+            return ($input->status ?? null) === 'confirmed';
+        });
+
+        if ($validator->fails()) {
+            return back()->with('error', $validator->errors()->first());
+        }
+
+        $newStatus = $request->input('status');
+        $sellerNote = $request->filled('seller_note') ? $request->input('seller_note') : null;
 
         $allowed = [
             'pending'   => ['confirmed', 'cancelled'],
@@ -119,7 +143,7 @@ class OrderController extends Controller
             return back()->with('error', 'Status pesanan ini tidak bisa diubah ke "' . (Order::STATUSES[$newStatus] ?? $newStatus) . '".');
         }
 
-        $message = DB::transaction(function () use ($order, $newStatus) {
+        $message = DB::transaction(function () use ($order, $newStatus, $sellerNote) {
             $product = Product::lockForUpdate()->find($order->product_id);
 
             if ($newStatus === 'confirmed') {
@@ -133,9 +157,12 @@ class OrderController extends Controller
                 Order::where('product_id', $product->id)
                     ->where('id', '!=', $order->id)
                     ->where('status', 'pending')
-                    ->update(['status' => 'cancelled']);
+                    ->update([
+                        'status'      => 'cancelled',
+                        'seller_note' => 'Barang sudah terjual ke pembeli lain.',
+                    ]);
 
-                $order->update(['status' => 'confirmed']);
+                $order->update(['status' => 'confirmed', 'seller_note' => $sellerNote]);
 
                 return 'Pesanan dikonfirmasi. Barang sekarang berstatus Terjual.';
             }
@@ -144,7 +171,12 @@ class OrderController extends Controller
                 $product->update(['status' => 'available']);
             }
 
-            $order->update(['status' => $newStatus]);
+            $order->update(array_filter([
+                'status'      => $newStatus,
+                'seller_note' => $newStatus === 'cancelled' ? $sellerNote : null,
+            ], function ($value) {
+                return $value !== null;
+            }));
 
             return $newStatus === 'completed'
                 ? 'Transaksi ditandai selesai.'
