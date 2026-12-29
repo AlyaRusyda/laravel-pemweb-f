@@ -30,9 +30,16 @@ RUN setcap CAP_NET_BIND_SERVICE=+eip /usr/local/bin/frankenphp \
 ENV PORT=80 \
     APP_ENV=production \
     APP_DEBUG=false \
+    APP_NAME=Thriftory \
+    APP_LOCALE=id \
     LOG_CHANNEL=stderr \
     CACHE_STORE=database \
     SESSION_DRIVER=database \
+    DB_CONNECTION=pgsql \
+    DB_PORT=5432 \
+    DB_SSLMODE=require \
+    PRODUCT_DISK=s3 \
+    AWS_USE_PATH_STYLE_ENDPOINT=true \
     QUEUE_CONNECTION=sync
 
 USER www-data
